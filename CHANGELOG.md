@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased]
+## [0.1.29] - 2026-12-04
 
 ### Fixed
 - **Streaming events lost when a handler finishes before the client subscribes** — `allframe_stream` started the handler and only then returned the server-minted `stream_id` the client needs to subscribe. Tauri does not buffer events, so a handler that failed at once emitted `:error` to nobody and the client's promise never settled. `allframe_stream` now accepts an optional `streamId`: the client subscribes under its own id first, then starts the stream. Ids must be 1–128 characters from `[A-Za-z0-9_-]` and not already active; anything else is refused with `ExecutionFailed` before the handler starts. Omitting `streamId` keeps the old behaviour.

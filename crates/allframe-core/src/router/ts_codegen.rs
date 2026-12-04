@@ -237,7 +237,8 @@ pub fn generate_ts_client(handler_metas: &HashMap<String, HandlerMeta>) -> Strin
         output.push_str("  args: Record<string, unknown>,\n");
         output.push_str("  observer: StreamObserver<T, F>,\n");
         output.push_str("): Promise<StreamSubscription> {\n");
-        output.push_str("  const { stream_id } = await invoke<{ stream_id: string }>(\"plugin:allframe-tauri|allframe_stream\", { handler, args });\n");
+        output.push_str("  // Tauri does not buffer events: subscribe under a client-chosen id before the handler starts.\n");
+        output.push_str("  const stream_id = crypto.randomUUID();\n");
         output.push_str("  const unlistens: UnlistenFn[] = [];\n");
         output.push_str("  const eventBase = `allframe-tauri:stream:${handler}:${stream_id}`;\n");
         output.push_str("  const cleanup = () => unlistens.forEach(fn => fn());\n");
@@ -245,6 +246,12 @@ pub fn generate_ts_client(handler_metas: &HashMap<String, HandlerMeta>) -> Strin
         output.push_str("  unlistens.push(await listen<string>(`${eventBase}:complete`, (e) => { cleanup(); observer.complete?.(JSON.parse(e.payload) as F); }));\n");
         output.push_str("  unlistens.push(await listen<string>(`${eventBase}:error`, (e) => { cleanup(); observer.error?.(new Error(e.payload)); }));\n");
         output.push_str("  unlistens.push(await listen<void>(`${eventBase}:cancelled`, () => { cleanup(); observer.error?.(new Error('Stream cancelled')); }));\n");
+        output.push_str("  try {\n");
+        output.push_str("    await invoke(\"plugin:allframe-tauri|allframe_stream\", { handler, args, streamId: stream_id });\n");
+        output.push_str("  } catch (err) {\n");
+        output.push_str("    cleanup();\n");
+        output.push_str("    throw err;\n");
+        output.push_str("  }\n");
         output.push_str("  return {\n");
         output.push_str("    unsubscribe: () => {\n");
         output.push_str("      cleanup();\n");
@@ -284,7 +291,7 @@ pub fn generate_ts_client(handler_metas: &HashMap<String, HandlerMeta>) -> Strin
 
     // Sort handlers by name for deterministic output
     let mut sorted_handlers: Vec<_> = handler_metas.iter().collect();
-    sorted_handlers.sort_by(|(a, _), (b, _)| a.cmp(b));
+    sorted_handlers.sort_by_key(|(a, _)| *a);
 
     // First pass: collect interfaces from Object types
     for (handler_name, meta) in &sorted_handlers {
@@ -665,6 +672,27 @@ mod tests {
         // Should generate streaming function with args
         assert!(ts.contains("export async function streamChat(args: StreamChatArgs, observer: StreamObserver<"));
         assert!(ts.contains("callStreamHandler<"));
+    }
+
+    #[test]
+    fn test_stream_client_listens_before_it_starts_the_handler() {
+        let mut metas = HashMap::new();
+        metas.insert(
+            "stream_updates".to_string(),
+            HandlerMeta::streaming(vec![], TsType::String, TsType::Boolean),
+        );
+
+        let ts = generate_ts_client(&metas);
+
+        let start = ts
+            .find("\"plugin:allframe-tauri|allframe_stream\"")
+            .expect("starts the stream");
+        for suffix in ["(eventBase,", "`${eventBase}:complete`", "`${eventBase}:error`"] {
+            let listen = ts.find(suffix).expect("listens");
+            assert!(listen < start, "{suffix} is subscribed after the handler starts");
+        }
+        assert!(ts.contains("const stream_id = crypto.randomUUID();"));
+        assert!(ts.contains("{ handler, args, streamId: stream_id }"));
     }
 
     #[test]

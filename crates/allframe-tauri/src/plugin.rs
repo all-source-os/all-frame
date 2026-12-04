@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use allframe_core::router::Router;
+use allframe_core::router::{Router, StreamReceiver};
 use tauri::plugin::{Builder as PluginBuilder, TauriPlugin};
 use tauri::{Emitter, Manager, Runtime};
 use tokio::sync::Mutex;
@@ -54,7 +54,57 @@ impl ActiveStreams {
             handles: Mutex::new(HashMap::new()),
         }
     }
+
+    /// Resolve the stream id, start the stream task with it and register the
+    /// task's abort handle.
+    ///
+    /// The lock is held from resolution through registration, so the duplicate
+    /// check is atomic and the task's own removal on exit runs after the insert.
+    pub(crate) async fn start<F>(
+        &self,
+        requested: Option<String>,
+        spawn: F,
+    ) -> Result<String, TauriServerError>
+    where
+        F: FnOnce(String) -> Result<tokio::task::JoinHandle<()>, TauriServerError>,
+    {
+        let mut handles = self.handles.lock().await;
+        let stream_id = resolve_stream_id(requested, &handles)?;
+        let task = spawn(stream_id.clone())?;
+        handles.insert(stream_id.clone(), task.abort_handle());
+        Ok(stream_id)
+    }
 }
+
+/// Pick the id a stream's events are named with.
+///
+/// `None` mints a uuid. A client-supplied id is the one the client already
+/// subscribed under, so it must not be able to change the event name (`:` or
+/// `/` would) and must not collide with a stream that is still running.
+pub(crate) fn resolve_stream_id<V>(
+    requested: Option<String>,
+    active: &HashMap<String, V>,
+) -> Result<String, TauriServerError> {
+    let Some(id) = requested else {
+        return Ok(uuid::Uuid::new_v4().to_string());
+    };
+    let valid_chars = id
+        .chars()
+        .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
+    if id.is_empty() || id.len() > MAX_STREAM_ID_LEN || !valid_chars {
+        return Err(TauriServerError::ExecutionFailed(format!(
+            "Invalid stream id {id:?}: expected 1-{MAX_STREAM_ID_LEN} characters from [A-Za-z0-9_-]"
+        )));
+    }
+    if active.contains_key(&id) {
+        return Err(TauriServerError::ExecutionFailed(format!(
+            "Stream id already in use: {id}"
+        )));
+    }
+    Ok(id)
+}
+
+const MAX_STREAM_ID_LEN: usize = 128;
 
 /// List all registered AllFrame handlers.
 #[tauri::command]
@@ -75,30 +125,56 @@ pub(crate) async fn allframe_call(
     server.call_handler(&handler, &args_str).await
 }
 
-/// Start a streaming handler. Returns a stream_id immediately.
+/// Start a streaming handler. Returns the stream_id.
 /// Stream items are emitted as Tauri events:
 /// - `allframe-tauri:stream:{handler}:{stream_id}` — each item
 /// - `allframe-tauri:stream:{handler}:{stream_id}:complete` — final result
 /// - `allframe-tauri:stream:{handler}:{stream_id}:error` — handler error
+///
+/// Tauri does not buffer events, so a client that subscribes only after this
+/// returns misses everything a fast handler emits. To avoid that, the client
+/// picks `stream_id` (`streamId` in JS), subscribes under it, then invokes.
+/// With `None` the server mints a uuid.
 #[tauri::command]
 pub(crate) async fn allframe_stream<R: Runtime>(
     handler: String,
     args: serde_json::Value,
+    stream_id: Option<String>,
     app: tauri::AppHandle<R>,
     server: tauri::State<'_, TauriServer>,
     active: tauri::State<'_, Arc<ActiveStreams>>,
 ) -> Result<StreamStartResponse, TauriServerError> {
-    let stream_id = uuid::Uuid::new_v4().to_string();
     let args_str = args.to_string();
-
-    let (mut rx, join_handle) = server.call_streaming_handler(&handler, &args_str)?;
-
-    let sid = stream_id.clone();
-    let handler_name = handler.clone();
-    let app_clone = app.clone();
     let active_inner: Arc<ActiveStreams> = (*active).clone();
 
-    let task = tokio::spawn(async move {
+    let stream_id = active
+        .start(stream_id, |sid| {
+            let (rx, join_handle) = server.call_streaming_handler(&handler, &args_str)?;
+            Ok(spawn_stream_forwarder(
+                app,
+                handler,
+                sid,
+                rx,
+                join_handle,
+                active_inner,
+            ))
+        })
+        .await?;
+
+    Ok(StreamStartResponse { stream_id })
+}
+
+/// Forward a running handler's items and outcome as events, then drop the
+/// stream from `active`.
+fn spawn_stream_forwarder<R: Runtime>(
+    app_clone: tauri::AppHandle<R>,
+    handler_name: String,
+    sid: String,
+    mut rx: StreamReceiver,
+    join_handle: tokio::task::JoinHandle<Result<CallResponse, TauriServerError>>,
+    active_inner: Arc<ActiveStreams>,
+) -> tokio::task::JoinHandle<()> {
+    tokio::spawn(async move {
         let event_base = stream_event(&handler_name, &sid);
 
         // Forward stream items as events
@@ -124,16 +200,7 @@ pub(crate) async fn allframe_stream<R: Runtime>(
 
         // Cleanup from active streams map
         active_inner.handles.lock().await.remove(&sid);
-    });
-
-    // Store abort handle for cancellation
-    active
-        .handles
-        .lock()
-        .await
-        .insert(stream_id.clone(), task.abort_handle());
-
-    Ok(StreamStartResponse { stream_id })
+    })
 }
 
 /// Cancel an active stream by stream_id.
@@ -341,6 +408,82 @@ mod tests {
             !event.starts_with("allframe:"),
             "Event must not use the old 'allframe:' prefix (should be 'allframe-tauri:')"
         );
+    }
+
+    // ─── Stream id resolution ──────────────────────────────────────────
+
+    #[test]
+    fn stream_id_is_minted_when_the_client_sends_none() {
+        let active: HashMap<String, ()> = HashMap::new();
+        let id = resolve_stream_id(None, &active).expect("a fresh id");
+        assert!(uuid::Uuid::parse_str(&id).is_ok(), "minted id {id} is a uuid");
+    }
+
+    #[test]
+    fn stream_id_from_the_client_is_used_as_given() {
+        let active: HashMap<String, ()> = HashMap::new();
+        let id = resolve_stream_id(Some("9b2f-client_id".to_string()), &active).expect("accepted");
+        assert_eq!(id, "9b2f-client_id");
+    }
+
+    #[test]
+    fn stream_id_already_active_is_refused() {
+        let mut active: HashMap<String, ()> = HashMap::new();
+        active.insert("taken".to_string(), ());
+        let err = resolve_stream_id(Some("taken".to_string()), &active).expect_err("duplicate");
+        assert!(err.to_string().contains("already in use"), "{err}");
+    }
+
+    #[test]
+    fn stream_id_that_would_change_the_event_name_is_refused() {
+        let active: HashMap<String, ()> = HashMap::new();
+        for bad in ["", "a:complete", "has space", "slash/id", &"x".repeat(129)] {
+            assert!(
+                resolve_stream_id(Some(bad.to_string()), &active).is_err(),
+                "{bad:?} must be refused"
+            );
+        }
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn stream_that_finishes_before_registration_leaves_no_handle() {
+        let active = Arc::new(ActiveStreams::new());
+        let (done_tx, done_rx) = tokio::sync::oneshot::channel();
+        let task_active = active.clone();
+
+        let id = active
+            .start(Some("fast".to_string()), move |sid| {
+                let task = tokio::spawn(async move {
+                    task_active.handles.lock().await.remove(&sid);
+                    let _ = done_tx.send(());
+                });
+                // Let the task reach its cleanup before `start` registers it.
+                std::thread::sleep(std::time::Duration::from_millis(50));
+                Ok(task)
+            })
+            .await
+            .expect("started");
+        done_rx.await.expect("task ran");
+
+        assert_eq!(id, "fast");
+        assert!(
+            active.handles.lock().await.is_empty(),
+            "a finished stream's abort handle is never removed"
+        );
+    }
+
+    #[tokio::test]
+    async fn stream_whose_handler_fails_to_start_registers_nothing() {
+        let active = ActiveStreams::new();
+        let err = active
+            .start(Some("nope".to_string()), |_| {
+                Err(TauriServerError::HandlerNotFound("missing".to_string()))
+            })
+            .await
+            .expect_err("start fails");
+
+        assert!(err.to_string().contains("missing"), "{err}");
+        assert!(active.handles.lock().await.is_empty());
     }
 
     #[test]

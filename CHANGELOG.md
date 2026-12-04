@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- **Streaming events lost when a handler finishes before the client subscribes** — `allframe_stream` started the handler and only then returned the server-minted `stream_id` the client needs to subscribe. Tauri does not buffer events, so a handler that failed at once emitted `:error` to nobody and the client's promise never settled. `allframe_stream` now accepts an optional `streamId`: the client subscribes under its own id first, then starts the stream. Ids must be 1–128 characters from `[A-Za-z0-9_-]` and not already active; anything else is refused with `ExecutionFailed` before the handler starts. Omitting `streamId` keeps the old behaviour.
+- **Generated TS client subscribed after starting the stream** — `callStreamHandler` now generates the id with `crypto.randomUUID()`, subscribes to the item, `:complete`, `:error` and `:cancelled` events, then invokes `allframe_stream`; if the invoke rejects it unsubscribes and rethrows.
+- **Abort handle leaked for streams that finished quickly** — the stream task's abort handle was inserted into the active-streams map after the task was spawned, so a task that finished first removed nothing and its handle stayed forever. The map lock is now held from id resolution through spawn and insert.
+
+---
+
 ## [0.1.28] - 2026-04-02
 
 ### Fixed

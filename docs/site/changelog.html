@@ -14,16 +14,75 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://all-source-os.github.io/all-frame/changelog.html">
 
-    <link rel="stylesheet" href="style.css">
     <style>
-        .container { max-width: 1000px; }
+        :root {
+            --primary: #f74c00;
+            --primary-dark: #d94400;
+            --bg: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-tertiary: #21262d;
+            --text: #e6edf3;
+            --text-muted: #8b949e;
+            --border: #30363d;
+            --green: #3fb950;
+            --blue: #58a6ff;
+            --purple: #a371f7;
+            --yellow: #d29922;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        a { color: var(--blue); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        .container { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
+
+        header {
+            border-bottom: 1px solid var(--border);
+            padding: 16px 0;
+            position: sticky;
+            top: 0;
+            background: var(--bg);
+            z-index: 100;
+        }
+
+        nav { display: flex; justify-content: space-between; align-items: center; }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo span { color: var(--primary); }
+
+        .nav-links { display: flex; gap: 24px; align-items: center; }
+        .nav-links a { color: var(--text-muted); font-size: 0.95rem; }
+        .nav-links a:hover { color: var(--text); text-decoration: none; }
+
         .page-header { padding: 48px 0 32px; border-bottom: 1px solid var(--border); }
         .page-header h1 { font-size: 2.5rem; font-weight: 700; margin-bottom: 8px; }
         .page-header p { color: var(--text-muted); font-size: 1.1rem; }
 
         .timeline { padding: 40px 0; }
 
-        .release { display: flex; gap: 32px; position: relative; padding-bottom: 48px; }
+        .release {
+            display: flex;
+            gap: 32px;
+            position: relative;
+            padding-bottom: 48px;
+        }
+
         .release:last-child { padding-bottom: 0; }
 
         .release-meta {
@@ -40,17 +99,20 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-width: 56px;
+            width: 56px;
             height: 40px;
             background: var(--bg-secondary);
             border: 1px solid var(--border);
             border-radius: 8px;
             font-weight: 700;
             font-size: 0.9rem;
-            padding: 0 10px;
         }
 
-        .release-content { flex: 1; position: relative; padding-left: 32px; }
+        .release-content {
+            flex: 1;
+            position: relative;
+            padding-left: 32px;
+        }
 
         .release-content::before {
             content: '';
@@ -76,7 +138,24 @@
         }
 
         .release-title { font-size: 1.5rem; font-weight: 600; margin-bottom: 12px; }
+
         .release-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .tag.new { background: rgba(63, 185, 80, 0.15); border-color: var(--green); color: var(--green); }
+        .tag.breaking { background: rgba(247, 76, 0, 0.15); border-color: var(--primary); color: var(--primary); }
+        .tag.feature { background: rgba(88, 166, 255, 0.15); border-color: var(--blue); color: var(--blue); }
+        .tag.fix { background: rgba(163, 113, 247, 0.15); border-color: var(--purple); color: var(--purple); }
 
         .section { margin-bottom: 24px; }
 
@@ -111,21 +190,42 @@
 
         .section li strong { color: var(--text); }
 
+        .code-inline {
+            background: var(--bg-tertiary);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.85em;
+        }
+
+        footer {
+            padding: 40px 0;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        footer .links { display: flex; gap: 24px; justify-content: center; margin-bottom: 16px; }
+
         @media (max-width: 768px) {
             .release { flex-direction: column; gap: 16px; }
             .release-meta { width: 100%; position: static; display: flex; align-items: center; gap: 16px; }
             .release-content { padding-left: 0; }
             .release-content::before, .release-content::after { display: none; }
+            .nav-links { display: none; }
         }
     </style>
 </head>
 <body>
     <header>
         <nav class="container">
-            <a href="index.html" class="logo"><span>All</span>Frame</a>
+            <a href="index.html" class="logo">
+                <span>All</span>Frame
+            </a>
             <div class="nav-links">
                 <a href="index.html">Home</a>
-                <a href="https://docs.rs/allframe">API Docs</a>
+                <a href="https://docs.rs/allframe">Docs</a>
                 <a href="https://github.com/all-source-os/all-frame">GitHub</a>
                 <a href="https://crates.io/crates/allframe">crates.io</a>
             </div>
@@ -136,12 +236,382 @@
         <div class="page-header">
             <div class="container">
                 <h1>Changelog</h1>
-                <p>All notable changes to AllFrame. See <a href="https://github.com/all-source-os/all-frame/releases">GitHub Releases</a> for full details.</p>
+                <p>Track all releases, features, and improvements to AllFrame.</p>
             </div>
         </div>
 
         <div class="timeline">
             <div class="container">
+
+                <!-- v0.1.29 -->
+                <div class="release">
+                    <div class="release-meta">
+                        <div class="release-date">December 04, 2026</div>
+                        <div class="release-version">0.1.29</div>
+                    </div>
+                    <div class="release-content">
+                        <h2 class="release-title">Version 0.1.29</h2>
+                        <div class="release-tags">
+                            <span class="tag fix">Fixed</span>
+                            <span class="tag feature">CQRS</span>
+                        </div>
+
+                        <div class="section">
+                            <h3 class="section-title">Fixed</h3>
+                            <ul>
+                                <li><strong>Streaming events lost when a handler finishes before the client subscribes</strong> — <code class="code-inline">allframe_stream</code> started the handler and only then returned the server-minted <code class="code-inline">stream_id</code> the client needs to subscribe. Tauri does not buffer events, so a handler that failed at once emitted <code class="code-inline">:error</code> to nobody and the client's promise never settled. <code class="code-inline">allframe_stream</code> now accepts an optional <code class="code-inline">streamId</code>: the client subscribes under its own id first, then starts the stream. Ids must be 1–128 characters from <code class="code-inline">[A-Za-z0-9_-]</code> and not already active; anything else is refused with <code class="code-inline">ExecutionFailed</code> before the handler starts. Omitting <code class="code-inline">streamId</code> keeps the old behaviour.</li>
+                                <li><strong>Generated TS client subscribed after starting the stream</strong> — <code class="code-inline">callStreamHandler</code> now generates the id with <code class="code-inline">crypto.randomUUID()</code>, subscribes to the item, <code class="code-inline">:complete</code>, <code class="code-inline">:error</code> and <code class="code-inline">:cancelled</code> events, then invokes <code class="code-inline">allframe_stream</code>; if the invoke rejects it unsubscribes and rethrows.</li>
+                                <li><strong>Abort handle leaked for streams that finished quickly</strong> — the stream task's abort handle was inserted into the active-streams map after the task was spawned, so a task that finished first removed nothing and its handle stayed forever. The map lock is now held from id resolution through spawn and insert.</li>
+                            </ul>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- v0.1.28 -->
+                <div class="release">
+                    <div class="release-meta">
+                        <div class="release-date">April 02, 2026</div>
+                        <div class="release-version">0.1.28</div>
+                    </div>
+                    <div class="release-content">
+                        <h2 class="release-title">`resolve_state_erased()`</h2>
+                        <div class="release-tags">
+                            <span class="tag new">New</span>
+                            <span class="tag fix">Fixed</span>
+                        </div>
+
+                        <div class="section">
+                            <h3 class="section-title">Fixed</h3>
+                            <ul>
+                                <li><strong>State-aware erased macros still triggered E0275</strong> (<a href="https://github.com/all-source-os/all-frame/issues/58">#58</a>) — The <code class="code-inline">erase_handler_with_state!</code>, <code class="code-inline">erase_handler_with_state_only!</code>, and their streaming variants called the generic <code class="code-inline">resolve_state::<S>()</code> inside each handler closure, reintroducing monomorphization pressure that triggered E0275 when converting <code class="code-inline">register_with_state</code> handlers to the erased path. Replaced with a new non-generic <code class="code-inline">resolve_state_erased()</code> function (TypeId lookup + downcast), eliminating all remaining generic function monomorphization from the erased macro path. The <code class="code-inline">register_handlers_erased!</code> batch macro now works for <strong>all</strong> handler types including state handlers.</li>
+                                <li><strong><code class="code-inline">#[saga]</code> + <code class="code-inline">#[saga_workflow]</code> duplicate method conflict</strong> — The <code class="code-inline">#[saga]</code> attribute macro generated a default <code class="code-inline">workflow_steps()</code> inherent method that conflicted with the one generated by <code class="code-inline">#[saga_workflow]</code>, causing E0592 (duplicate definitions). Removed the default from <code class="code-inline">#[saga]</code>; standalone sagas now return empty steps, and <code class="code-inline">#[saga_workflow]</code> provides the step list without conflict.</li>
+                            </ul>
+                        </div>
+
+                        <div class="section">
+                            <h3 class="section-title">Added</h3>
+                            <ul>
+                                <li><strong><code class="code-inline">resolve_state_erased()</code></strong> — Public non-generic state resolution function that accepts a pre-computed <code class="code-inline">TypeId</code> and <code class="code-inline">type_name</code>, used by the erased state-handler macros to avoid generic monomorphization inside handler closures.</li>
+                            </ul>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- v0.1.27 -->
+                <div class="release">
+                    <div class="release-meta">
+                        <div class="release-date">April 02, 2026</div>
+                        <div class="release-version">0.1.27</div>
+                    </div>
+                    <div class="release-content">
+                        <h2 class="release-title">`ErasedHandler::from_closure()` / `ErasedStreamHandler::from_closure()`</h2>
+                        <div class="release-tags">
+                            <span class="tag new">New</span>
+                            <span class="tag fix">Fixed</span>
+                        </div>
+
+                        <div class="section">
+                            <h3 class="section-title">Fixed</h3>
+                            <ul>
+                                <li><strong>E0275 still triggered with 600+ handlers despite v0.1.26 type erasure</strong> (<a href="https://github.com/all-source-os/all-frame/issues/58">#58</a>) — The v0.1.26 fix reduced <code class="code-inline">impl Handler</code> blocks from N to 1, but the <code class="code-inline">register_*</code> methods remained generic — each call still monomorphized <code class="code-inline">ErasedHandler::with_args<F,T,Fut,R>()</code>. At ~643 handlers the cumulative trait-resolution pressure still overflowed E0275. This release provides a <strong>fully non-generic registration path</strong> where the compiler sees only concrete types at each call site, eliminating generic monomorphization entirely.</li>
+                            </ul>
+                        </div>
+
+                        <div class="section">
+                            <h3 class="section-title">Added</h3>
+                            <ul>
+                                <li><strong><code class="code-inline">ErasedHandler::from_closure()</code> / <code class="code-inline">ErasedStreamHandler::from_closure()</code></strong> — Public non-generic constructors that accept pre-boxed closures directly.</li>
+                                <li><strong><code class="code-inline">Router::register_erased()</code> / <code class="code-inline">Router::register_streaming_erased()</code></strong> — Non-generic registration methods with zero monomorphization at the call site.</li>
+                                <li><strong><code class="code-inline">erase_handler!</code> macro family</strong> (8 macros) — Declarative macros that generate fully concrete boxing code: <code class="code-inline">erase_handler!</code>, <code class="code-inline">erase_handler_with_args!</code>, <code class="code-inline">erase_handler_with_state!</code>, <code class="code-inline">erase_handler_with_state_only!</code>, and 4 streaming equivalents.</li>
+                                <li><strong><code class="code-inline">register_handlers_erased!</code> batch macro</strong> — Register multiple handlers at once using the non-generic erased path with a clean declarative syntax.</li>
+                                <li><strong><code class="code-inline">resolve_state</code> re-exported</strong> — Now public for use by the erased state-handler macros.</li>
+                            </ul>
+                        </div>
+
+                        <div class="section">
+                            <h3 class="section-title">Documentation</h3>
+                            <ul>
+                                <li><strong>ADR-0005</strong> — Architecture Decision Record documenting the erased handler registration design, trade-offs, and alternatives considered.</li>
+                                <li><strong>Migration guide</strong> — <code class="code-inline">docs/guides/erased-handler-registration.md</code> with before/after examples, macro reference, FAQ, and guidance on when to use each registration path.</li>
+                                <li><strong>Soft-deprecation notices</strong> — Doc comments on <code class="code-inline">HandlerFn</code>, <code class="code-inline">HandlerWithArgs</code>, <code class="code-inline">HandlerWithState</code>, <code class="code-inline">HandlerWithStateOnly</code>, and all 4 streaming handler struct equivalents directing users to the erased alternatives.</li>
+                            </ul>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- v0.1.26 -->
+                <div class="release">
+                    <div class="release-meta">
+                        <div class="release-date">April 02, 2026</div>
+                        <div class="release-version">0.1.26</div>
+                    </div>
+                    <div class="release-content">
+                        <h2 class="release-title">Version 0.1.26</h2>
+                        <div class="release-tags">
+                            <span class="tag fix">Fixed</span>
+                        </div>
+
+                        <div class="section">
+                            <h3 class="section-title">Fixed</h3>
+                            <ul>
+                                <li><strong>E0275 recursion overflow with ~290+ typed handlers</strong> (<a href="https://github.com/all-source-os/all-frame/issues/58">#58</a>) — Replaced generic handler wrapper structs (<code class="code-inline">HandlerFn<F,Fut,R></code>, <code class="code-inline">HandlerWithArgs</code>, <code class="code-inline">HandlerWithState</code>, <code class="code-inline">HandlerWithStateOnly</code>) with type-erased <code class="code-inline">ErasedHandler</code>/<code class="code-inline">ErasedStreamHandler</code> in all <code class="code-inline">register_*</code> methods. This collapses N distinct <code class="code-inline">impl Handler</code> trait impls into exactly 1, eliminating the trait-resolution pressure that triggered infinite recursion via <code class="code-inline">objc2::Retained</code>'s <code class="code-inline">Deref</code> blanket impl on macOS at ~290+ handlers. Zero runtime cost — same <code class="code-inline">Box::pin</code> on the hot path. Original generic structs retained for backward compatibility with direct construction.</li>
+                            </ul>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- v0.1.25 -->
+                <div class="release">
+                    <div class="release-meta">
+                        <div class="release-date">March 19, 2026</div>
+                        <div class="release-version">0.1.25</div>
+                    </div>
+                    <div class="release-content">
+                        <h2 class="release-title">Router-level `KeyTransform`</h2>
+                        <div class="release-tags">
+                            <span class="tag new">New</span>
+                        </div>
+
+                        <div class="section">
+                            <h3 class="section-title">Added</h3>
+                            <ul>
+                                <li><strong>Router-level <code class="code-inline">KeyTransform</code></strong> (<a href="https://github.com/all-source-os/all-frame/issues/57">#57</a>) — New <code class="code-inline">KeyTransform</code> enum and <code class="code-inline">Router::with_key_transform()</code> builder method that automatically converts JSON arg keys before handler deserialization. Supports <code class="code-inline">KeyTransform::CamelToSnake</code> to convert camelCase keys (Tauri 2 frontend convention) to snake_case (Rust struct fields), eliminating the need for <code class="code-inline">#[serde(rename_all = "camelCase")]</code> on every input struct. Applied to regular handlers, streaming handlers, and stateful handlers.</li>
+                            </ul>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- v0.1.24 -->
+                <div class="release">
+                    <div class="release-meta">
+                        <div class="release-date">March 19, 2026</div>
+                        <div class="release-version">0.1.24</div>
+                    </div>
+                    <div class="release-content">
+                        <h2 class="release-title">Version 0.1.24</h2>
+                        <div class="release-tags">
+                            <span class="tag fix">Fixed</span>
+                            <span class="tag feature">Resilience</span>
+                        </div>
+
+                        <div class="section">
+                            <h3 class="section-title">Fixed</h3>
+                            <ul>
+                                <li><strong>Resilience macro tests</strong> — Updated <code class="code-inline">#[retry]</code> and <code class="code-inline">#[rate_limited]</code> proc-macro test assertions to match Clean Architecture output format, fixing 2 pre-existing test failures in <code class="code-inline">allframe-macros</code>.</li>
+                            </ul>
+                        </div>
+
+                        <div class="section">
+                            <h3 class="section-title">Documentation</h3>
+                            <ul>
+                                <li><strong>Release skill</strong> — Added <code class="code-inline">allframe-mcp</code> to publish order and test set, clarified handling of pre-existing test failures.</li>
+                            </ul>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- v0.1.23 -->
+                <div class="release">
+                    <div class="release-meta">
+                        <div class="release-date">March 19, 2026</div>
+                        <div class="release-version">0.1.23</div>
+                    </div>
+                    <div class="release-content">
+                        <h2 class="release-title">`register_handlers!` state variants</h2>
+                        <div class="release-tags">
+                            <span class="tag new">New</span>
+                            <span class="tag feature">Changed</span>
+                            <span class="tag fix">Fixed</span>
+                            <span class="tag feature">CQRS</span>
+                        </div>
+
+                        <div class="section">
+                            <h3 class="section-title">Added</h3>
+                            <ul>
+                                <li><strong><code class="code-inline">register_handlers!</code> state variants</strong> (<a href="https://github.com/all-source-os/all-frame/issues/56">#56</a>) — Four new prefixes for bulk-registering handlers that receive injected state: <code class="code-inline">state</code>, <code class="code-inline">state args</code>, <code class="code-inline">state streaming</code>, and <code class="code-inline">state streaming args</code>. These expand to <code class="code-inline">register_with_state_only</code>, <code class="code-inline">register_with_state</code>, <code class="code-inline">register_streaming_with_state_only</code>, and <code class="code-inline">register_streaming_with_state</code> respectively.</li>
+                                <li><strong><code class="code-inline">#[allframe_handler]</code> sync support</strong> (<a href="https://github.com/all-source-os/all-frame/issues/56">#56</a>) — The attribute macro now accepts sync (non-async) functions. Only <code class="code-inline">#[allframe_handler(streaming)]</code> still requires async, since <code class="code-inline">StreamSender</code> needs <code class="code-inline">.await</code>.</li>
+                            </ul>
+                        </div>
+
+                        <div class="section">
+                            <h3 class="section-title">Fixed</h3>
+                            <ul>
+                                <li><strong>Clippy lints for Rust 1.94</strong> — Resolved <code class="code-inline">manual_pattern_char_comparison</code>, <code class="code-inline">get_first</code>, <code class="code-inline">redundant_closure</code>, and <code class="code-inline">needless_borrow</code> warnings across <code class="code-inline">allframe-forge</code>, <code class="code-inline">allframe-mcp</code>, and <code class="code-inline">allframe-macros</code>.</li>
+                                <li><strong><code class="code-inline">offline_desktop</code> example</strong> — Gated behind required features to prevent build failures when features are not enabled.</li>
+                            </ul>
+                        </div>
+
+                        <div class="section">
+                            <h3 class="section-title">Changed</h3>
+                            <ul>
+                                <li><strong>CI</strong> — Use container image for Linux jobs, consolidate steps, fix rustup PATH and dependency tree false positives.</li>
+                            </ul>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- v0.1.22 -->
+                <div class="release">
+                    <div class="release-meta">
+                        <div class="release-date">March 19, 2026</div>
+                        <div class="release-version">0.1.22</div>
+                    </div>
+                    <div class="release-content">
+                        <h2 class="release-title">`PLUGIN_NAME` constant</h2>
+                        <div class="release-tags">
+                            <span class="tag new">New</span>
+                            <span class="tag feature">Changed</span>
+                            <span class="tag fix">Fixed</span>
+                            <span class="tag feature">CQRS</span>
+                        </div>
+
+                        <div class="section">
+                            <h3 class="section-title">Fixed</h3>
+                            <ul>
+                                <li><strong>Tauri 2 plugin name mismatch</strong> (<a href="https://github.com/all-source-os/all-frame/issues/56">#56</a>) — <code class="code-inline">PluginBuilder::new("allframe")</code> did not match the <code class="code-inline">allframe-tauri</code> identifier that <code class="code-inline">tauri_plugin::Builder</code> in <code class="code-inline">build.rs</code> derives from the crate name. Tauri 2's ACL resolved permissions under <code class="code-inline">allframe-tauri:allow-*</code> but runtime checked against <code class="code-inline">allframe</code>, causing every IPC call to fail with <code class="code-inline">"allframe.allframe_call not allowed. Plugin not found"</code>. Fixed by aligning the plugin name to <code class="code-inline">allframe-tauri</code> via a <code class="code-inline">PLUGIN_NAME</code> constant.</li>
+                            </ul>
+                        </div>
+
+                        <div class="section">
+                            <h3 class="section-title">Added</h3>
+                            <ul>
+                                <li><strong><code class="code-inline">PLUGIN_NAME</code> constant</strong> — Public <code class="code-inline">allframe_tauri::PLUGIN_NAME</code> (<code class="code-inline">"allframe-tauri"</code>) ensures the plugin identifier stays in sync with the crate-derived ACL name.</li>
+                                <li><strong><code class="code-inline">#[allframe_handler]</code> attribute macro</strong> — Marks functions as AllFrame router handlers, suppressing false <code class="code-inline">dead_code</code> warnings the compiler emits because it cannot trace usage through <code class="code-inline">router.register("name", handler_fn)</code> closure chains. Also validates: function must be <code class="code-inline">async</code>; <code class="code-inline">streaming</code> handlers must have a <code class="code-inline">StreamSender</code> parameter; non-streaming handlers must not.</li>
+                                <li><strong><code class="code-inline">register_handlers!</code> macro</strong> — Bulk-registers handler functions where each is referenced by path, making usage visible to <code class="code-inline">rustc</code>'s dead-code analysis. Supports <code class="code-inline">args</code>, <code class="code-inline">streaming</code>, and <code class="code-inline">streaming args</code> prefixes.</li>
+                            </ul>
+                        </div>
+
+                        <div class="section">
+                            <h3 class="section-title">Changed</h3>
+                            <ul>
+                                <li><strong>Event name prefix</strong> — Streaming events changed from <code class="code-inline">allframe:stream:*</code> to <code class="code-inline">allframe-tauri:stream:*</code> and boot progress from <code class="code-inline">allframe:boot-progress</code> to <code class="code-inline">allframe-tauri:boot-progress</code> to match the corrected plugin name.</li>
+                                <li><strong>Frontend invoke pattern</strong> — <code class="code-inline">plugin:allframe|*</code> → <code class="code-inline">plugin:allframe-tauri|*</code> in generated TypeScript client, examples, and documentation.</li>
+                                <li><strong>Capability identifier</strong> — <code class="code-inline">allframe:default</code> → <code class="code-inline">allframe-tauri:default</code> in permission grants.</li>
+                            </ul>
+                        </div>
+
+                        <div class="section">
+                            <h3 class="section-title">Migration</h3>
+                            <ul>
+                                <li><strong>Capabilities:</strong> Change <code class="code-inline">"allframe:default"</code> to <code class="code-inline">"allframe-tauri:default"</code> in <code class="code-inline">src-tauri/capabilities/*.json</code></li>
+                                <li><strong>Frontend:</strong> Change <code class="code-inline">invoke("plugin:allframe|allframe_call", ...)</code> to <code class="code-inline">invoke("plugin:allframe-tauri|allframe_call", ...)</code></li>
+                                <li><strong>Event listeners:</strong> Change <code class="code-inline">listen("allframe:boot-progress", ...)</code> to <code class="code-inline">listen("allframe-tauri:boot-progress", ...)</code></li>
+                                <li><strong>Stream events:</strong> Change <code class="code-inline">allframe:stream:</code> prefix to <code class="code-inline">allframe-tauri:stream:</code></li>
+                            </ul>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- v0.1.21 -->
+                <div class="release">
+                    <div class="release-meta">
+                        <div class="release-date">March 18, 2026</div>
+                        <div class="release-version">0.1.21</div>
+                    </div>
+                    <div class="release-content">
+                        <h2 class="release-title">Async Boot Lifecycle</h2>
+                        <div class="release-tags">
+                            <span class="tag new">New</span>
+                            <span class="tag fix">Fixed</span>
+                            <span class="tag feature">Resilience</span>
+                        </div>
+
+                        <div class="section">
+                            <h3 class="section-title">Added</h3>
+                            <ul>
+                                <li><strong>Async Boot Lifecycle</strong> (<a href="https://github.com/all-source-os/all-frame/issues/42">#42</a>) — New <code class="code-inline">BootBuilder</code> and <code class="code-inline">BootContext</code> for running async initialization inside Tauri 2's synchronous <code class="code-inline">setup()</code> closure. Handles the "no Tokio reactor on macOS main thread" problem once, correctly, for all apps.</li>
+                                <li><strong><code class="code-inline">Router::shared_states()</code></strong> — Public accessor for the shared state map (<code class="code-inline">SharedStateMap</code>), enabling <code class="code-inline">BootContext</code> to inject state into the same map handlers read from</li>
+                                <li><strong>Deferred state resolution</strong> (<a href="https://github.com/all-source-os/all-frame/issues/51">#51</a>) — Handler state is now resolved at call time, not registration time. Handlers can be registered before their state type is injected (e.g., via <code class="code-inline">inject_state</code> during boot). <code class="code-inline">SharedStateMap</code> (<code class="code-inline">Arc<RwLock<HashMap<TypeId, Arc<dyn Any>>>></code>) replaces the previous <code class="code-inline">Arc<dyn Any></code> per-handler pattern.</li>
+                                <li><strong>CQRS macro trait implementations</strong> — <code class="code-inline">#[command]</code>, <code class="code-inline">#[query]</code>, and <code class="code-inline">#[event]</code> macros now generate real <code class="code-inline">Command</code>, <code class="code-inline">Query</code>, <code class="code-inline">EventTypeName</code>, and <code class="code-inline">Event</code> trait implementations instead of placeholder comments.</li>
+                                <li><strong>QueryBus + Query/QueryHandler traits</strong> — New <code class="code-inline">query_bus</code> module in <code class="code-inline">allframe-core</code> mirrors <code class="code-inline">CommandBus</code> for the read side of CQRS. Includes <code class="code-inline">QueryBus</code>, <code class="code-inline">Query</code>, <code class="code-inline">QueryHandler</code>, <code class="code-inline">QueryError</code>, and <code class="code-inline">QueryResult</code>.</li>
+                                <li><strong>Architecture layer enforcement</strong> — <code class="code-inline">#[domain]</code>, <code class="code-inline">#[repository]</code>, <code class="code-inline">#[use_case]</code>, and <code class="code-inline">#[handler]</code> macros now detect and reject invalid cross-layer field dependencies at compile time using type-name heuristics.</li>
+                                <li><strong><code class="code-inline">#[derive(Obfuscate)]</code> enum support</strong> — The Obfuscate derive macro now supports enums with named fields, unnamed fields, and unit variants. Per-variant <code class="code-inline">#[sensitive]</code> field obfuscation.</li>
+                                <li><strong>Saga macro improvements</strong> — <code class="code-inline">#[saga_step]</code> generates metadata constants (<code class="code-inline">STEP_NAME</code>, <code class="code-inline">STEP_TIMEOUT</code>, <code class="code-inline">STEP_REQUIRES_COMPENSATION</code>) instead of <code class="code-inline">todo!()</code> trait methods. <code class="code-inline">#[saga]</code> strips <code class="code-inline">#[inject]</code>/<code class="code-inline">#[saga_data]</code> attributes from output. <code class="code-inline">#[saga_workflow]</code> generates <code class="code-inline">Default::default()</code> step constructors.</li>
+                                <li><strong>Forge integration tests</strong> — 12 new integration tests covering all 9 archetypes, missing config error handling, and project name validation.</li>
+                            </ul>
+                        </div>
+
+                        <div class="section">
+                            <h3 class="section-title">Fixed</h3>
+                            <ul>
+                                <li><strong>Gateway template edition</strong> — Fixed <code class="code-inline">edition = "2024"</code> (non-existent) to <code class="code-inline">edition = "2021"</code> in forge gateway template. Generated gateway projects now compile.</li>
+                                <li><strong>MSRV consistency</strong> — Aligned <code class="code-inline">rust-version</code> across all 9 forge archetype templates to <code class="code-inline">"1.89"</code> (matching workspace MSRV). Basic template was missing <code class="code-inline">rust-version</code> entirely.</li>
+                                <li><strong>Forge error handling</strong> — Replaced <code class="code-inline">.expect()</code> panics in <code class="code-inline">scaffolding.rs</code> with proper <code class="code-inline">anyhow</code> error returns for missing gateway/BFF config.</li>
+                            </ul>
+                        </div>
+
+                        <div class="section">
+                            <h3 class="section-title">Removed</h3>
+                            <ul>
+                                <li><strong>Unused Tera dependency</strong> — Removed <code class="code-inline">tera</code> from <code class="code-inline">allframe-forge</code> Cargo.toml (was listed but never imported).</li>
+                                <li><strong>Unused CLI parameters</strong> — Removed <code class="code-inline">--brokers</code> and <code class="code-inline">--all-features</code> from <code class="code-inline">allframe ignite</code> (were accepted but silently ignored).</li>
+                                <li><strong>Unimplemented <code class="code-inline">forge</code> subcommand</strong> — Removed <code class="code-inline">allframe forge</code> CLI command that always returned an error.</li>
+                            </ul>
+                        </div>
+
+                        <div class="section">
+                            <h3 class="section-title">Documentation</h3>
+                            <ul>
+                                <li><strong>Resilience migration guide</strong> — Added detailed migration examples to <code class="code-inline">#[retry]</code>, <code class="code-inline">#[circuit_breaker]</code>, and <code class="code-inline">#[rate_limited]</code> deprecation notices showing the Clean Architecture replacement.</li>
+                                <li><strong>DI heuristic documentation</strong> — Documented the type-name heuristic used for automatic dependency detection in <code class="code-inline">#[di_container]</code>, including when to use explicit <code class="code-inline">#[depends(...)]</code>.</li>
+                                <li><strong>Fixed macro README</strong> — Changed <code class="code-inline">#[api]</code> to <code class="code-inline">#[api_handler]</code> in allframe-macros README.</li>
+                            </ul>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- v0.1.20 -->
+                <div class="release">
+                    <div class="release-meta">
+                        <div class="release-date">March 18, 2026</div>
+                        <div class="release-version">0.1.20</div>
+                    </div>
+                    <div class="release-content">
+                        <h2 class="release-title">`build.rs`</h2>
+                        <div class="release-tags">
+                            <span class="tag new">New</span>
+                            <span class="tag feature">Changed</span>
+                            <span class="tag fix">Fixed</span>
+                            <span class="tag feature">Multi-Protocol</span>
+                        </div>
+
+                        <div class="section">
+                            <h3 class="section-title">Fixed</h3>
+                            <ul>
+                                <li><strong>Tauri 2 plugin permissions</strong> (<a href="https://github.com/all-source-os/all-frame/issues/53">#53</a>) — <code class="code-inline">allframe-tauri</code> now includes a <code class="code-inline">permissions/</code> directory with auto-generated command permissions and a <code class="code-inline">default.toml</code> that grants all AllFrame IPC commands. Previously, <code class="code-inline">invoke("plugin:allframe|allframe_call")</code> failed with "Plugin not found" because Tauri 2's security model requires explicit permission grants for all plugin commands.</li>
+                            </ul>
+                        </div>
+
+                        <div class="section">
+                            <h3 class="section-title">Added</h3>
+                            <ul>
+                                <li><strong><code class="code-inline">build.rs</code></strong> in <code class="code-inline">allframe-tauri</code> — Uses <code class="code-inline">tauri_plugin::Builder</code> to auto-generate permission TOML files for all 4 IPC commands (<code class="code-inline">allframe_list</code>, <code class="code-inline">allframe_call</code>, <code class="code-inline">allframe_stream</code>, <code class="code-inline">allframe_stream_cancel</code>).</li>
+                                <li><strong><code class="code-inline">permissions/default.toml</code></strong> — Default permission set granting all AllFrame commands. Consuming apps get full access by adding <code class="code-inline">"allframe:default"</code> to their capabilities.</li>
+                            </ul>
+                        </div>
+
+                        <div class="section">
+                            <h3 class="section-title">Changed</h3>
+                            <ul>
+                                <li><strong>MSRV bumped to 1.89</strong> (<a href="https://github.com/all-source-os/all-frame/issues/54">#54</a>) — Transitive dependencies (<code class="code-inline">async-graphql</code> 7.2.1, <code class="code-inline">darling</code> 0.23, <code class="code-inline">time</code> 0.3.47) now require rustc 1.88–1.89. Compatibility matrix CI updated.</li>
+                                <li><strong>Multi-state Router</strong> (<a href="https://github.com/all-source-os/all-frame/issues/51">#51</a>) — <code class="code-inline">Router.state: Option<Arc<dyn Any>></code> replaced with <code class="code-inline">Router.states: HashMap<TypeId, Arc<dyn Any>></code>. <code class="code-inline">with_state()</code> can now be called multiple times with different types. New <code class="code-inline">inject_state(&mut self, state)</code> for late injection.</li>
+                                <li><strong>AppHandle auto-injection</strong> (<a href="https://github.com/all-source-os/all-frame/issues/51">#51</a>) — <code class="code-inline">allframe_tauri::init()</code> automatically injects the Tauri <code class="code-inline">AppHandle<R></code> as state during plugin setup. Handlers can access it via <code class="code-inline">State<Arc<AppHandle<R>>></code>.</li>
+                                <li><code class="code-inline">allframe-tauri</code> now has <code class="code-inline">links = "allframe-tauri"</code> in Cargo.toml (required by <code class="code-inline">tauri-plugin</code> build system).</li>
+                                <li>Added <code class="code-inline">tauri-plugin</code> as a build dependency.</li>
+                            </ul>
+                        </div>
+
+                    </div>
+                </div>
 
                 <!-- v0.1.19 -->
                 <div class="release">
@@ -153,239 +623,193 @@
                         <h2 class="release-title">Streaming Handler Support</h2>
                         <div class="release-tags">
                             <span class="tag new">New</span>
-                            <span class="tag feature">Streaming</span>
-                            <span class="tag feature">Tauri</span>
+                            <span class="tag feature">Changed</span>
                         </div>
+
                         <div class="section">
                             <h3 class="section-title">Added</h3>
                             <ul>
-                                <li><strong>Streaming Handlers</strong> -- <code>StreamSender</code> with bounded channel backpressure, <code>CancellationToken</code> auto-cancelled on receiver drop, both callback and <code>impl Stream</code> patterns</li>
-                                <li><strong>Tauri IPC Bridge</strong> -- <code>allframe_stream</code> / <code>allframe_stream_cancel</code> commands with per-stream UUID event channels and <code>ActiveStreams</code> cancellation tracking</li>
-                                <li><strong>TypeScript Streaming Codegen</strong> -- <code>StreamObserver</code>, <code>StreamSubscription</code> interfaces, <code>callStreamHandler</code> helper with auto-cleanup</li>
-                                <li><strong>RxJS Adapter</strong> -- <code>toObservable()</code> with lazy <code>import("rxjs")</code>, zero hard dependency</li>
-                                <li><strong><code>#[tauri_compat(streaming)]</code></strong> -- Macro variant for streaming handler migration</li>
-                                <li><strong><code>HandlerKind</code> enum</strong> -- <code>allframe_list</code> reports request_response vs streaming for each handler</li>
-                                <li><strong><code>register_stream*</code></strong> -- Bridge <code>futures::Stream</code> to channel-based <code>StreamSender</code></li>
+                                <li><strong>Streaming Handler Support</strong> (<a href="https://github.com/all-source-os/all-frame/issues/52">#52</a>) - Handlers can now send incremental updates during execution, enabling LLM token streaming, multi-step workflow progress, and real-time agent loops.</li>
                             </ul>
                         </div>
+
+                        <div class="section">
+                            <h3 class="section-title">Changed</h3>
+                            <ul>
+                                <li><code class="code-inline">StreamSender::channel()</code> now returns <code class="code-inline">(StreamSender, StreamReceiver)</code> instead of raw <code class="code-inline">mpsc::Receiver<String></code>. The <code class="code-inline">StreamReceiver</code> auto-cancels the <code class="code-inline">CancellationToken</code> on drop.</li>
+                                <li><code class="code-inline">describe_handler</code> and <code class="code-inline">describe_streaming_handler</code> now use <code class="code-inline">assert!</code> instead of <code class="code-inline">debug_assert!</code> — panics in release builds if handler doesn't exist.</li>
+                                <li><code class="code-inline">HandlerInfo</code> gains <code class="code-inline">kind: HandlerKind</code> field (serializes as <code class="code-inline">"request_response"</code> or <code class="code-inline">"streaming"</code>).</li>
+                                <li><code class="code-inline">TauriServer</code> re-exports core <code class="code-inline">StreamReceiver</code> instead of defining its own wrapper.</li>
+                            </ul>
+                        </div>
+
+                        <div class="section">
+                            <h3 class="section-title">Dependencies</h3>
+                            <ul>
+                                <li>Added <code class="code-inline">tokio-util</code> (CancellationToken), <code class="code-inline">futures-core</code> (Stream trait), <code class="code-inline">uuid</code> (stream IDs) as dependencies</li>
+                                <li>Added <code class="code-inline">tokio-stream</code> as dev-dependency for stream adapter tests</li>
+                            </ul>
+                        </div>
+
                     </div>
                 </div>
 
                 <!-- v0.1.18 -->
                 <div class="release">
                     <div class="release-meta">
-                        <div class="release-date">March 2026</div>
+                        <div class="release-date">March 17, 2026</div>
                         <div class="release-version">0.1.18</div>
                     </div>
                     <div class="release-content">
-                        <h2 class="release-title">Tauri Migration Ergonomics</h2>
+                        <h2 class="release-title">`#[tauri_compat]` Macro</h2>
                         <div class="release-tags">
                             <span class="tag new">New</span>
-                            <span class="tag feature">Tauri</span>
-                        </div>
-                        <div class="section">
-                            <h3 class="section-title">Added</h3>
-                            <ul>
-                                <li><strong><code>#[tauri_compat]</code> macro</strong> -- Keep function signatures, swap the attribute for mechanical migration from Tauri</li>
-                                <li><strong>Typed return values</strong> -- Handlers return <code>impl Serialize</code>, framework serializes via <code>IntoHandlerResult</code> trait</li>
-                                <li><strong>TypeScript client codegen</strong> -- Auto-generate typed TS functions from handler registrations</li>
-                                <li><strong><code>IntoHandlerResult</code> trait</strong> -- Extensible handler return types (<code>String</code>, <code>Json&lt;T&gt;</code>, <code>Result&lt;T, E&gt;</code>)</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- v0.1.15 - v0.1.17 -->
-                <div class="release">
-                    <div class="release-meta">
-                        <div class="release-date">Feb - Mar 2026</div>
-                        <div class="release-version">0.1.15-17</div>
-                    </div>
-                    <div class="release-content">
-                        <h2 class="release-title">Offline-First Architecture</h2>
-                        <div class="release-tags">
-                            <span class="tag new">New</span>
-                            <span class="tag feature">Offline</span>
-                            <span class="tag feature">Desktop</span>
-                        </div>
-                        <div class="section">
-                            <h3 class="section-title">Added</h3>
-                            <ul>
-                                <li><strong>SQLite event store backend</strong> -- WAL mode, zero network deps</li>
-                                <li><strong>Offline circuit breaker</strong> -- Operation queuing and replay</li>
-                                <li><strong>Store-and-forward pattern</strong> -- Intermittent connectivity support</li>
-                                <li><strong>Bidirectional projection sync</strong> -- Pluggable conflict resolution</li>
-                                <li><strong>Lazy DI initialization</strong> -- Concurrent warm-up</li>
-                                <li><strong>Saga compensation</strong> -- File snapshots and SQLite savepoints</li>
-                                <li><strong>Embedded MCP server</strong> -- Local-only LLM tool dispatch</li>
-                                <li><strong><code>allframe-tauri</code> crate</strong> -- Tauri 2.x desktop integration</li>
-                                <li><strong><code>offline</code> feature flag</strong> -- Zero network dependencies verified by CI</li>
-                                <li><strong>Typed handler args and DI state injection</strong></li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- v0.1.12 -->
-                <div class="release">
-                    <div class="release-meta">
-                        <div class="release-date">December 15, 2025</div>
-                        <div class="release-version">0.1.12</div>
-                    </div>
-                    <div class="release-content">
-                        <h2 class="release-title">MCP Server Debuggability</h2>
-                        <div class="release-tags">
-                            <span class="tag new">New</span>
+                            <span class="tag feature">Changed</span>
                             <span class="tag fix">Fixed</span>
                         </div>
+
                         <div class="section">
                             <h3 class="section-title">Added</h3>
                             <ul>
-                                <li><strong>MCP Server Debuggability</strong> -- Production-ready stdio transport with comprehensive debugging</li>
-                                <li><strong>Environment Variables for MCP Debugging</strong></li>
-                                <li><strong>Claude Code Setup Guide</strong> -- Comprehensive documentation for Claude Code CLI</li>
+                                <li><strong><code class="code-inline">#[tauri_compat]</code> Macro</strong> - Attribute macro that transforms Tauri-style functions (individual params) into AllFrame handlers (single args struct). Generates <code class="code-inline">{FnName}Args</code> with <code class="code-inline">#[derive(Deserialize)]</code>, handles <code class="code-inline">Option<T></code> with <code class="code-inline">#[serde(default)]</code>, and separates <code class="code-inline">State<...></code> extractors automatically.</li>
+                                <li><strong>Typed Return Values</strong> - Handlers can now return <code class="code-inline">impl Serialize</code> instead of <code class="code-inline">String</code>. New <code class="code-inline">register_typed*</code> methods auto-serialize return values to JSON. Eliminates manual <code class="code-inline">serde_json::to_string</code> at both ends.</li>
+                                <li><strong><code class="code-inline">IntoHandlerResult</code> Trait</strong> - Axum-style extensible return type system. Implementations for <code class="code-inline">String</code> (passthrough), <code class="code-inline">Json<T></code> (auto-serialize), and <code class="code-inline">Result<T, E></code> (serialize Ok, stringify Err). Collapses 10 handler structs into 4.</li>
+                                <li><strong>TypeScript Client Codegen</strong> - <code class="code-inline">router.generate_ts_client()</code> produces typed async TS functions from handler metadata. Generated code unwraps <code class="code-inline">CallResponse</code> and <code class="code-inline">JSON.parse</code>s automatically. Deterministic, idempotent output.</li>
+                                <li><strong><code class="code-inline">register_result_with_state</code></strong> and <strong><code class="code-inline">register_result_with_state_only</code></strong> - Previously missing Result+State handler variants, now free via <code class="code-inline">IntoHandlerResult</code>.</li>
                             </ul>
                         </div>
+
+                        <div class="section">
+                            <h3 class="section-title">Changed</h3>
+                            <ul>
+                                <li>Handler architecture refactored: 10 structs collapsed to 4 generic structs (<code class="code-inline">HandlerFn</code>, <code class="code-inline">HandlerWithArgs</code>, <code class="code-inline">HandlerWithState</code>, <code class="code-inline">HandlerWithStateOnly</code>) parameterized over <code class="code-inline">R: IntoHandlerResult</code>. Net 200 lines removed.</li>
+                                <li>Removed <code class="code-inline">register_tauri_compat</code> (was a useless alias for <code class="code-inline">register_with_args</code>).</li>
+                            </ul>
+                        </div>
+
                         <div class="section">
                             <h3 class="section-title">Fixed</h3>
                             <ul>
-                                <li><strong>AllSource Core Re-enabled</strong> -- <code>cqrs-allsource</code> features now work</li>
+                                <li><strong>TS codegen <code class="code-inline">to_camel_case</code> bug</strong> - <code class="code-inline">"GET_USER"</code> now correctly produces <code class="code-inline">"getUser"</code> (was <code class="code-inline">"gETUSER"</code>).</li>
+                                <li><strong>TS codegen CallResponse unwrapping</strong> - Generated TS functions now unwrap <code class="code-inline">{ result: string }</code> and parse JSON instead of returning the raw <code class="code-inline">CallResponse</code> wrapper.</li>
+                                <li><strong><code class="code-inline">describe_handler</code> validation</strong> - <code class="code-inline">debug_assert!</code> verifies the handler exists when attaching type metadata.</li>
+                                <li><strong>Generated struct visibility</strong> - <code class="code-inline">#[tauri_compat]</code> now matches field visibility to function visibility (was always <code class="code-inline">pub</code>).</li>
+                                <li><strong>Generated struct <code class="code-inline">#[allow(dead_code)]</code></strong> - Suppresses warnings when the generated args struct isn't directly referenced.</li>
                             </ul>
                         </div>
+
                     </div>
                 </div>
 
-                <!-- v0.1.9 -->
+                <!-- v0.1.17 -->
                 <div class="release">
                     <div class="release-meta">
-                        <div class="release-date">December 13, 2025</div>
-                        <div class="release-version">0.1.9</div>
+                        <div class="release-date">March 01, 2026</div>
+                        <div class="release-version">0.1.17</div>
                     </div>
                     <div class="release-content">
-                        <h2 class="release-title">Protocol-Agnostic Routing Complete</h2>
+                        <h2 class="release-title">Typed Handler Args</h2>
                         <div class="release-tags">
                             <span class="tag new">New</span>
-                            <span class="tag feature">Authentication</span>
+                            <span class="tag fix">Fixed</span>
+                            <span class="tag feature">MCP</span>
                         </div>
+
                         <div class="section">
                             <h3 class="section-title">Added</h3>
                             <ul>
-                                <li><strong>Protocol-Agnostic Routing Complete</strong> -- Full multi-protocol support across 5 phases</li>
-                                <li><strong>MCP Server (Zero-Bloat)</strong> -- Separate crate for LLM tool integration</li>
-                                <li><strong><code>KeyedCircuitBreaker&lt;K&gt;</code></strong> -- Generic keyed circuit breaker for per-resource isolation</li>
-                                <li><strong><code>resilience-redis</code> feature</strong> -- Redis-backed distributed rate limiting</li>
-                                <li><strong>Layered Authentication</strong> -- Zero-bloat, feature-gated auth infrastructure (JWT, Axum, gRPC)</li>
+                                <li><strong>Typed Handler Args</strong> - <code class="code-inline">register_with_args()</code> deserializes JSON args into <code class="code-inline">T: DeserializeOwned</code> before calling the handler</li>
+                                <li><strong>State Injection</strong> - <code class="code-inline">Router::with_state()</code> + <code class="code-inline">register_with_state()</code> / <code class="code-inline">register_with_state_only()</code> inject <code class="code-inline">State<Arc<S>></code> into handlers</li>
+                                <li><strong>Args Forwarding</strong> - <code class="code-inline">Router::call_handler()</code> now forwards the request string to handlers instead of ignoring it</li>
+                                <li><strong>Tauri DI Convenience</strong> - <code class="code-inline">allframe_tauri::init_with_state(router, state)</code> for one-line Tauri plugin setup with DI</li>
+                                <li><strong><code class="code-inline">State</code> in Prelude</strong> - <code class="code-inline">use allframe_core::prelude::State</code> for ergonomic imports</li>
+                                <li><strong>MCP Typed Args</strong> - MCP tools automatically gain typed arg support (zero code changes needed)</li>
                             </ul>
                         </div>
+
                         <div class="section">
-                            <h3 class="section-title">Changed</h3>
+                            <h3 class="section-title">Fixed</h3>
                             <ul>
-                                <li>Total test count now 455+ (was 361+)</li>
-                                <li>Upgraded <code>thiserror</code> from 1.0 to 2.0</li>
+                                <li>State type mismatches return <code class="code-inline">Err</code> instead of panicking in the request path</li>
+                                <li>Prometheus metrics collector now uses real metric operations instead of no-op stubs</li>
                             </ul>
                         </div>
+
                     </div>
                 </div>
 
-                <!-- v0.1.8 -->
+                <!-- v0.1.16 -->
                 <div class="release">
                     <div class="release-meta">
-                        <div class="release-date">December 09, 2025</div>
-                        <div class="release-version">0.1.8</div>
+                        <div class="release-date">February 28, 2026</div>
+                        <div class="release-version">0.1.16</div>
                     </div>
                     <div class="release-content">
-                        <h2 class="release-title">Graceful Shutdown Utilities</h2>
+                        <h2 class="release-title">Offline Desktop Example</h2>
                         <div class="release-tags">
                             <span class="tag new">New</span>
-                        </div>
-                        <div class="section">
-                            <h3 class="section-title">Added</h3>
-                            <ul>
-                                <li><strong>Graceful Shutdown Utilities</strong> -- <code>ShutdownAwareTaskSpawner</code>, <code>GracefulShutdownExt</code>, <code>ShutdownExt</code> trait</li>
-                                <li><strong>Examples</strong> -- <code>graceful_shutdown.rs</code> and <code>shutdown_patterns.rs</code> with 5 common patterns</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- v0.1.7 -->
-                <div class="release">
-                    <div class="release-meta">
-                        <div class="release-date">December 08, 2025</div>
-                        <div class="release-version">0.1.7</div>
-                    </div>
-                    <div class="release-content">
-                        <h2 class="release-title">Resilience and Security Modules</h2>
-                        <div class="release-tags">
-                            <span class="tag new">New</span>
+                            <span class="tag fix">Fixed</span>
                             <span class="tag feature">Resilience</span>
                         </div>
+
                         <div class="section">
                             <h3 class="section-title">Added</h3>
                             <ul>
-                                <li><strong>Resilience module</strong> -- RetryExecutor, CircuitBreaker, RateLimiter, AdaptiveRetry, RetryBudget (~1,000+ lines)</li>
-                                <li><strong>Security module</strong> -- URL/credential obfuscation, <code>Sensitive&lt;T&gt;</code>, <code>#[derive(Obfuscate)]</code></li>
-                                <li><strong>Proc macros</strong> -- <code>#[retry]</code>, <code>#[circuit_breaker]</code>, <code>#[rate_limited]</code></li>
+                                <li><strong>Offline Desktop Example</strong> (<code class="code-inline">examples/offline_desktop.rs</code>) - Standalone integration example combining SQLite event store, TauriServer, embedded MCP, and OfflineCircuitBreaker</li>
+                                <li><strong>Tauri Desktop Scaffold</strong> (<code class="code-inline">examples/tauri-desktop/</code>) - Minimal Tauri 2.x app with IPC frontend for <code class="code-inline">cargo tauri dev</code></li>
                             </ul>
                         </div>
+
+                        <div class="section">
+                            <h3 class="section-title">Fixed</h3>
+                            <ul>
+                                <li>README roadmap section cleaned up (removed duplicated completed items)</li>
+                                <li>gRPC docs and allframe forge status updated to reflect actual implementation state</li>
+                            </ul>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- v0.1.15 -->
+                <div class="release">
+                    <div class="release-meta">
+                        <div class="release-date">February 28, 2026</div>
+                        <div class="release-version">0.1.15</div>
+                    </div>
+                    <div class="release-content">
+                        <h2 class="release-title">Offline-First Support</h2>
+                        <div class="release-tags">
+                            <span class="tag new">New</span>
+                            <span class="tag feature">Changed</span>
+                            <span class="tag feature">Resilience</span>
+                        </div>
+
+                        <div class="section">
+                            <h3 class="section-title">Added</h3>
+                            <ul>
+                                <li><strong>Offline-First Support</strong> (UC-036) - Complete offline-first architecture for desktop and embedded deployments</li>
+                                <li><strong>New Crate: <code class="code-inline">allframe-tauri</code></strong> - Tauri 2.x plugin for offline-first desktop apps</li>
+                                <li><strong>Offline Quality Gates</strong> - CI enforcement for offline guarantees</li>
+                            </ul>
+                        </div>
+
                         <div class="section">
                             <h3 class="section-title">Changed</h3>
                             <ul>
-                                <li><code>health</code> feature now optional (hyper/hyper-util gated behind it)</li>
-                                <li>Added <code>cqrs-allsource</code>, <code>cqrs-postgres</code>, <code>cqrs-rocksdb</code> feature flags</li>
-                                <li><code>grpc-tls</code> deprecated in favor of <code>router-grpc-tls</code></li>
+                                <li><strong><code class="code-inline">McpServer::new(router)</code></strong> renamed to <strong><code class="code-inline">McpServer::with_router(router)</code></strong></li>
+                                <li><strong>Resilience orchestrator</strong> updated with <code class="code-inline">FnMut</code> support and <code class="code-inline">DashMap</code>-based state management</li>
+                                <li><strong>Total test count</strong> now 500+ (was 455+)</li>
                             </ul>
                         </div>
-                    </div>
-                </div>
 
-                <!-- v0.1.3 - v0.1.6 -->
-                <div class="release">
-                    <div class="release-meta">
-                        <div class="release-date">Dec 05-06, 2025</div>
-                        <div class="release-version">0.1.3-6</div>
-                    </div>
-                    <div class="release-content">
-                        <h2 class="release-title">Initial crates.io Publishing</h2>
-                        <div class="release-tags">
-                            <span class="tag new">New</span>
-                            <span class="tag feature">CQRS</span>
-                        </div>
                         <div class="section">
-                            <h3 class="section-title">Highlights</h3>
+                            <h3 class="section-title">Dependencies</h3>
                             <ul>
-                                <li><strong>First crates.io publish</strong> -- <code>cargo install allframe</code> now works</li>
-                                <li><strong>Scalar UI integration</strong> -- Modern OpenAPI 3.1 docs (10x smaller than Swagger)</li>
-                                <li><strong>Binary size monitoring</strong> -- All binaries under 2MB, CI-enforced</li>
-                                <li><strong>GraphiQL playground</strong> -- Interactive GraphQL documentation</li>
-                                <li><strong>Contract testing</strong> -- Automatic test generation from router</li>
-                                <li><strong>CQRS Phases 1-5 complete</strong> -- CommandBus (90% reduction), ProjectionRegistry (90%), Event Versioning (95%), Saga Orchestration (75%)</li>
-                                <li><strong>Zero-warning templates</strong> -- <code>allframe ignite</code> generates clean projects</li>
-                                <li><strong>allsource-core upgrade</strong> -- Updated CQRS backend, fixed event trait bounds</li>
+                                <li>Added <code class="code-inline">rusqlite</code> 0.31 (bundled, optional via <code class="code-inline">cqrs-sqlite</code> feature)</li>
                             </ul>
                         </div>
-                    </div>
-                </div>
 
-                <!-- Pre-0.1.3 -->
-                <div class="release">
-                    <div class="release-meta">
-                        <div class="release-date">2024 - Nov 2025</div>
-                        <div class="release-version">0.1.0-2</div>
-                    </div>
-                    <div class="release-content">
-                        <h2 class="release-title">Foundation</h2>
-                        <div class="release-tags">
-                            <span class="tag feature">Core</span>
-                        </div>
-                        <div class="section">
-                            <h3 class="section-title">Milestones</h3>
-                            <ul>
-                                <li><strong>v0.1</strong> -- <code>allframe ignite</code> CLI + project scaffolding</li>
-                                <li><strong>v0.2</strong> -- Compile-time DI + Auto OpenAPI 3.1</li>
-                                <li><strong>v0.3</strong> -- OpenTelemetry tracing support</li>
-                            </ul>
-                        </div>
                     </div>
                 </div>
 
@@ -398,11 +822,12 @@
             <div class="links">
                 <a href="index.html">Home</a>
                 <a href="https://github.com/all-source-os/all-frame">GitHub</a>
-                <a href="https://docs.rs/allframe">API Docs</a>
+                <a href="https://docs.rs/allframe">Docs</a>
                 <a href="https://crates.io/crates/allframe">crates.io</a>
             </div>
-            <p>AllFrame -- One frame. Infinite transformations. Built with TDD, from day zero.</p>
+            <p>AllFrame - One frame. Infinite transformations. Built with TDD, from day zero.</p>
         </div>
     </footer>
 </body>
 </html>
+
